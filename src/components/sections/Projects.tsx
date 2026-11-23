@@ -95,6 +95,16 @@ function ProjectCard({
         </ul>
       </button>
 
+      {project.demo && (
+        <button
+          type="button"
+          onClick={() => enterDemo(project.demo!.target)}
+          className="mt-4 rounded-full bg-accent px-4 py-2 text-sm font-medium text-canvas transition-colors hover:bg-accent-soft"
+        >
+          进入{project.demo.target === 'rag' ? '知衡引擎' : '序域协作'}演示 →
+        </button>
+      )}
+
       {open && (
         <div className="border-t border-line/60 pt-2">
           <DetailBlock title="技术栈">
@@ -135,19 +145,6 @@ function ProjectCard({
               ))}
             </ol>
           </DetailBlock>
-
-          {project.demo && (
-            <DetailBlock title="在线演示">
-              <button
-                type="button"
-                onClick={() => enterDemo(project.demo!.target)}
-                className="rounded-full bg-accent/10 px-4 py-2 text-sm text-accent transition-colors hover:bg-accent/20"
-              >
-                进入{project.demo.target === 'rag' ? '知衡引擎问答' : '序域协作办公'}演示（免登录） →
-              </button>
-              <p className="mt-2 text-xs text-faint">使用演示账号自动登录，配额受限，无需注册。</p>
-            </DetailBlock>
-          )}
 
           <DetailBlock title="关键迭代与量化收益">
             <ul className="grid gap-3">
