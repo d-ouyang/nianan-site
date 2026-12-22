@@ -105,6 +105,17 @@ function ProjectCard({
         </button>
       )}
 
+      {project.link && (
+        <a
+          href={project.link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-block rounded-full bg-accent px-4 py-2 text-sm font-medium text-canvas transition-colors hover:bg-accent-soft"
+        >
+          {project.link.label} →
+        </a>
+      )}
+
       {open && (
         <div className="border-t border-line/60 pt-2">
           <DetailBlock title="技术栈">
@@ -173,7 +184,7 @@ export default function Projects() {
 
   return (
     <SectionFrame id="projects" eyebrow="Projects" title="项目">
-      <p className="mb-6 text-sm text-faint">四个项目。点开卡片看技术栈、规模数字、亮点难点与逐版量化收益。</p>
+      <p className="mb-6 text-sm text-faint">五个项目。点开卡片看技术栈、规模数字、亮点难点与逐版量化收益。</p>
       <ul ref={listRef} className="grid gap-4 lg:grid-cols-2">
         {projects.map((project, index) => (
           <ProjectCard key={project.name} project={project} index={index} shown={shown} />

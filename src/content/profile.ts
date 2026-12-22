@@ -126,6 +126,8 @@ export interface ProjectItem {
   meta: string;
   /** 在线演示入口（v2.4.4）：nianan.site 生成 SSO ticket 免登录跳转对应项目 */
   demo?: { target: 'rag' | 'office' };
+  /** 静态展品或外部作品直达链接 */
+  link?: { label: string; href: string };
   summary: string;
   tags: string[];
   stack: string[];
@@ -489,6 +491,41 @@ export const projects: ProjectItem[] = [
         version: '物料',
         title: '12 类 28 个变体',
         gain: '活动页组件沉淀成物料。运营拖进画布、填 Schema 表单、走审核，再发到多端小程序码，不再等一次开发排期。',
+      },
+    ],
+  },
+  {
+    name: '水滴 · 四维观测台（《三体》3D 交互展品）',
+    meta: '个人创作 · Three.js / WebGL 2 离线单文件',
+    link: { label: '打开水滴 3D 观测台', href: '/droplet.html' },
+    summary:
+      '基于《三体》原著描写与四维视角打造的 3.5 米全反射水滴探测器 3D 交互模型。支持自由旋转、缩放、四维无接缝剖视、点击拆解六组内部部件单独观察，以及强互作用力场失效退化切换。',
+    tags: ['Three.js', 'WebGL 2', 'GLSL 着色器', '四维剖视', '离线单文件'],
+    stack: [
+      '渲染：Three.js + 自定义 GLSL 镜面与金属退化着色器（WebGL 2）',
+      '建模：程序化解析曲面 + 六组可独立拾取的三维组件，合拢零穿模',
+      '交付：esbuild 打包为 1.6 MB 零外部依赖的离线单文件 HTML',
+    ],
+    metrics: [
+      { label: '物理比例', value: '3.5 m 全长' },
+      { label: '可拆部件', value: '6 组' },
+      { label: '自动化测试', value: '4 项全绿' },
+    ],
+    highlights: [
+      {
+        title: '无缝全反射镜面与力场失效状态',
+        body: '用解析轮廓生成圆头尖尾的无缝曲面，视图空间计算银河与行星弧光反射；关闭强互作用力场后，外壳按原著描写退化为晦暗斑驳的普通金属。',
+      },
+      {
+        title: '四维剖视与逐层拆解',
+        body: '不给水滴硬加舱门接缝：支持沿轴线展开六组结构，也支持四维视角直接切开外壳并穿透前壳点选内部核心。',
+      },
+    ],
+    iterations: [
+      {
+        version: 'v1.0',
+        title: '四维观测台上线',
+        gain: '完成完整形态、四维剖视、结构拆解与单件特写四种模式，并通过桌面与移动端取景回归测试。',
       },
     ],
   },
