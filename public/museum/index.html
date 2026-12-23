@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三体博物馆 · 三维展厅</title>
+<meta name="description" content="用三维模型陈列《三体》中的器物与舰船。同人作品，与三体官方无关联。">
+<style>
+  :root {
+    --ink: #05070b;
+    --ink-2: #0b0f17;
+    --text: #e8edf5;
+    --muted: #8d98ab;
+    --line: rgba(160, 190, 230, .16);
+    --accent: #c4262e;
+    --glow: #7fd3ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  /* ---------- 星空背景：纯 CSS 生成，不依赖图片 ---------- */
+  .sky {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 68% 9%, #cfe6ff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 33% 61%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 84% 72%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 47% 88%, #ffd9d9 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 83%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 91% 30%, #cfe6ff 50%, transparent 51%),
+      radial-gradient(ellipse at 70% 20%, rgba(60, 110, 180, .18), transparent 60%),
+      radial-gradient(ellipse at 15% 90%, rgba(120, 30, 40, .14), transparent 55%),
+      var(--ink);
+  }
+
+  /* ---------- 顶部导航 ---------- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px clamp(20px, 4vw, 56px);
+    background: linear-gradient(to bottom, rgba(5,7,11,.92), rgba(5,7,11,0));
+  }
+  .brand { font-size: 15px; letter-spacing: .32em; font-weight: 600; text-decoration: none; }
+  nav { display: flex; gap: clamp(14px, 2.4vw, 32px); font-size: 14px; }
+  nav a { text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--text); }
+
+  /* ---------- 首屏 ---------- */
+  .hero {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; max-width: 100%;
+    padding: 96px 24px 72px;
+  }
+  .eyebrow { font-size: 13px; letter-spacing: .4em; color: var(--glow); margin: 0 0 18px; }
+  h1 {
+    margin: 0; font-weight: 600;
+    font-size: clamp(48px, 9vw, 120px);
+    letter-spacing: .12em; line-height: 1.05;
+  }
+  .lede { max-width: 34em; margin: 26px auto 0; color: var(--muted); font-size: 17px; }
+  .scroll-hint {
+    margin-top: 56px; font-size: 13px; letter-spacing: .24em; color: var(--muted);
+    text-decoration: none; display: inline-flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .scroll-hint::after {
+    content: ""; width: 1px; height: 46px;
+    background: linear-gradient(var(--glow), transparent);
+    animation: drip 2.4s ease-in-out infinite;
+  }
+  @keyframes drip {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ---------- 展厅 ---------- */
+  section { padding: clamp(64px, 10vh, 120px) clamp(20px, 5vw, 80px); }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 40px; flex-wrap: wrap; }
+  .section-head h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: .12em; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 14px; }
+  .tag {
+    font-size: 12px; letter-spacing: .18em; color: var(--glow);
+    border: 1px solid rgba(127,211,255,.35); border-radius: 999px; padding: 2px 10px;
+  }
+
+  /* ---------- 时代筛选标签 ---------- */
+  .era-tabs {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    max-width: 1180px; margin: 0 auto 32px;
+    padding-bottom: 18px; border-bottom: 1px solid var(--line);
+  }
+  .era-tab {
+    appearance: none; background: transparent; color: var(--muted);
+    border: 1px solid transparent; border-radius: 999px;
+    padding: 7px 16px; font: inherit; font-size: 14px; letter-spacing: .1em;
+    cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+  }
+  .era-tab:hover { color: var(--text); border-color: var(--line); }
+  .era-tab[aria-selected="true"] {
+    color: var(--text);
+    background: rgba(127,211,255,.1);
+    border-color: rgba(127,211,255,.45);
+  }
+  .era-tab:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+  .era-tab .cnt { margin-left: 6px; font-size: 12px; opacity: .65; }
+
+  .hall[hidden] { display: none; }
+  .hall .era-pill {
+    position: absolute; top: 18px; right: 18px;
+    font-size: 11px; letter-spacing: .14em; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px;
+  }
+
+  .halls {
+    display: grid; gap: 28px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    max-width: 1180px; margin: 0 auto;
+  }
+  .hall {
+    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 36px 28px 30px; text-decoration: none;
+    border: 1px solid var(--line); border-radius: 18px;
+    background: linear-gradient(180deg, rgba(14,20,32,.8), rgba(8,11,18,.9));
+    transition: border-color .3s, transform .3s;
+  }
+  .hall:hover { border-color: rgba(127,211,255,.5); transform: translateY(-4px); }
+  .hall:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+
+  /* 圆形徽章：原创几何图形，不使用官方标识 */
+  .badge {
+    width: 132px; height: 132px; border-radius: 50%;
+    display: grid; place-items: center; margin-bottom: 22px;
+    background: radial-gradient(circle at 50% 40%, #1d2a3f, #080b12 70%);
+    border: 1px solid var(--line);
+    box-shadow: 0 0 40px rgba(127,211,255,.08);
+  }
+  .badge svg { width: 78px; height: 78px; }
+  .hall h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .08em; }
+  .hall .sub { margin: 4px 0 14px; font-size: 13px; letter-spacing: .18em; color: var(--glow); }
+  .hall p { margin: 0; color: var(--muted); font-size: 14px; }
+  .hall .enter { margin-top: 22px; font-size: 13px; color: var(--text); letter-spacing: .12em; }
+
+  .hall.soon {
+    border-style: dashed; color: var(--muted); cursor: default;
+    justify-content: center; min-height: 320px; background: transparent;
+  }
+  .hall.soon:hover { transform: none; border-color: var(--line); }
+  .hall.soon .badge { background: transparent; border-style: dashed; }
+  .hall.soon .badge span { font-size: 28px; color: var(--line); }
+
+  /* ---------- 外部链接 ---------- */
+  .links {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    max-width: 1180px; margin: 0 auto;
+  }
+  .link-card {
+    display: block; padding: 26px 28px; text-decoration: none;
+    border: 1px solid var(--line); border-radius: 14px;
+    transition: border-color .3s;
+  }
+  .link-card:hover { border-color: rgba(196,38,46,.6); }
+  .link-card b { display: block; font-size: 17px; font-weight: 600; letter-spacing: .08em; }
+  .link-card span { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+  footer {
+    padding: 40px clamp(20px, 5vw, 80px) 56px;
+    border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 12px; line-height: 1.9;
+  }
+  footer p { margin: 0; max-width: 1000px; }
+
+  @media (max-width: 640px) {
+    nav a:not(.keep) { display: none; }
+    .scroll-hint { margin-top: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .scroll-hint::after { animation: none; }
+    .hall { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<header>
+  <a class="brand" href="#top" id="top">三体博物馆</a>
+  <nav aria-label="站点导航">
+    <a class="keep" href="story/index.html">剧情时间线</a>
+    <a class="keep" href="story/relations.html">人物关系图</a>
+    <a class="keep" href="#exhibits">展厅</a>
+    <a href="#links">外部链接</a>
+    <a href="https://www.3body.com/" target="_blank" rel="noopener">三体官网</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <p class="eyebrow">三体 · 三维展厅</p>
+    <h1>三体博物馆</h1>
+    <p class="lede">把小说里的器物与舰船放进三维空间。可以旋转、剖开、拆解，逐件看清它们的结构。</p>
+    <a class="scroll-hint" href="#exhibits">向下滑动进入展厅</a>
+  </div>
+
+  <section id="exhibits">
+    <div class="section-head">
+      <h2>展厅</h2>
+      <span class="tag" id="exhibit-count"></span>
+      <p>每件展品都是独立的三维观测台，可以在手机和电脑上打开。</p>
+    </div>
+
+    <div class="era-tabs" role="tablist" aria-label="按时代筛选展品">
+      <button class="era-tab" role="tab" type="button" data-era="all" aria-selected="true">全部<span class="cnt"></span></button>
+      <button class="era-tab" role="tab" type="button" data-era="earth" aria-selected="false">地球时代<span class="cnt"></span></button>
+      <button class="era-tab" role="tab" type="button" data-era="crisis" aria-selected="false">危机纪元<span class="cnt"></span></button>
+      <button class="era-tab" role="tab" type="button" data-era="deterrence" aria-selected="false">威慑纪元<span class="cnt"></span></button>
+      <button class="era-tab" role="tab" type="button" data-era="bunker" aria-selected="false">掩体与银河纪元<span class="cnt"></span></button>
+    </div>
+
+    <div class="halls" id="halls">
+      <a class="hall" href="exhibits/red-coast/index.html" data-era="earth">
+        <span class="era-pill">地球时代</span>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7fd3ff" stroke-width="1.6">
+            <path d="M22 30 A 34 34 0 0 0 70 78" />
+            <line x1="46" y1="54" x2="66" y2="34" opacity=".6"/>
+            <circle cx="68" cy="32" r="3" fill="#ff6a5c" stroke="none"/>
+            <path d="M46 62 L40 84 M46 62 L54 84" opacity=".7"/>
+            <path d="M14 86 H86" opacity=".45"/>
+          </svg>
+        </div>
+        <h3>红岸基地</h3>
+        <div class="sub">雷达峰观测台</div>
+        <p>大兴安岭峰顶的巨型抛物面天线、发射主控室与监听部。可以剖开山顶胶泥层，开启 25 MW 微波发射。</p>
+        <span class="enter">进入展厅 →</span>
+      </a>
+
+      <a class="hall" href="exhibits/judgment-day/index.html" data-era="earth">
+        <span class="era-pill">地球时代</span>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7fd3ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 20v62M86 20v62"/>
+            <path d="M14 38h72M14 50h72M14 62h72" stroke-width="1" opacity=".5"/>
+            <path d="M26 70h46l-6 9H32z"/>
+            <path d="M30 62h46l-2 7H30z"/>
+            <path d="M40 50h26v11H40z"/>
+            <path d="M50 38h10v11"/>
+            <path d="M8 86c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0 9-3 14 0 9 3 14 0" opacity=".6"/>
+            <circle cx="14" cy="17" r="3" fill="#ffc46b" stroke="none"/>
+          </svg>
+        </div>
+        <h3>审判日号</h3>
+        <div class="sub">古筝行动 · 巴拿马运河</div>
+        <p>纳米飞刃横贯盖拉德水道，ETO 巨轮被切成薄片。可以开启古筝行动，看船体逐层错开。</p>
+        <span class="enter">进入展厅 →</span>
+      </a>
+
+      <a class="hall" href="exhibits/droplet/index.html" data-era="crisis">
+        <span class="era-pill">危机纪元</span>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7fd3ff" stroke-width="1.6">
+            <path d="M50 10 C 62 34, 74 52, 74 66 A 24 24 0 0 1 26 66 C 26 52, 38 34, 50 10 Z"/>
+            <ellipse cx="50" cy="66" rx="24" ry="6" opacity=".5"/>
+          </svg>
+        </div>
+        <h3>水滴探测器</h3>
+        <div class="sub">四维观测台</div>
+        <p>完整形态、四维剖视、六组部件拆解。3.5 米无缝镜面，可以逐件查看。</p>
+        <span class="enter">进入展厅 →</span>
+      </a>
+
+      <a class="hall" href="exhibits/natural-selection/index.html" data-era="crisis">
+        <span class="era-pill">危机纪元</span>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7fd3ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M35 50C47 40.5 70 40.5 92 50C70 59.5 47 59.5 35 50Z"/>
+            <path d="M50 44.2v11.6M64 43v14M78 44.6v10.8" opacity=".6"/>
+            <ellipse cx="29" cy="50" rx="7" ry="23"/>
+            <path d="M22 50H35"/>
+            <path d="M20 40L7 37M20 60L7 63" opacity=".55"/>
+            <circle cx="13" cy="50" r="3" fill="#ffd27a" stroke="none"/>
+          </svg>
+        </div>
+        <h3>自然选择号</h3>
+        <div class="sub">恒星级战舰观测台</div>
+        <p>纺锤舰体与尾部聚变推进环。可以开启“前进四”，看尾焰全开、深海加速液注满。</p>
+        <span class="enter">进入展厅 →</span>
+      </a>
+
+      <a class="hall" href="exhibits/gravity/index.html" data-era="deterrence">
+        <span class="era-pill">威慑纪元</span>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7fd3ff" stroke-width="1.6">
+            <rect x="30" y="18" width="40" height="64" rx="6"/>
+            <line x1="30" y1="30" x2="70" y2="30" opacity=".5"/>
+            <line x1="30" y1="70" x2="70" y2="70" opacity=".5"/>
+            <circle cx="50" cy="50" r="34" opacity=".35"/>
+          </svg>
+        </div>
+        <h3>万有引力号</h3>
+        <div class="sub">恒星级战舰观测台</div>
+        <p>白色圆柱舰体、六组舱段与三联聚变喷口。可以开启引力波广播，观察涟漪扩散。</p>
+        <span class="enter">进入展厅 →</span>
+      </a>
+
+      <a class="hall" href="exhibits/blue-space/index.html" data-era="deterrence">
+        <span class="era-pill">威慑纪元</span>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7fd3ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M86 50 34 38 18 42v16l16 4z"/>
+            <path d="M38 39 26 14h14l16 27M38 61 26 86h14l16-27"/>
+            <path d="M30 22h12M30 78h12" opacity=".6"/>
+            <ellipse cx="64" cy="50" rx="10" ry="5"/>
+            <path d="M18 45h-6M18 50h-8M18 55h-6" opacity=".6"/>
+            <circle cx="64" cy="50" r="2.6" fill="#7fd3ff" stroke="none"/>
+          </svg>
+        </div>
+        <h3>蓝色空间号</h3>
+        <div class="sub">恒星级战舰观测台</div>
+        <p>扁平箭形舰体与两翼散热板。可以进入四维空间，同时看见舰体的内外各层。</p>
+        <span class="enter">进入展厅 →</span>
+      </a>
+
+      <a class="hall" href="exhibits/halo/index.html" data-era="bunker">
+        <span class="era-pill">掩体与银河纪元</span>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7fd3ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 42h10M3 50h13M6 58h10" opacity=".55"/>
+            <path d="M30 46l-8-14h8l8 14M30 54l-8 14h8l8-14"/>
+            <path d="M22 46h44l12 4-12 4H22z"/>
+            <ellipse cx="58" cy="50" rx="15" ry="34"/>
+            <ellipse cx="58" cy="50" rx="10" ry="27" opacity=".6"/>
+            <circle cx="78" cy="50" r="3" fill="#f4d48a" stroke="none"/>
+          </svg>
+        </div>
+        <h3>星环号</h3>
+        <div class="sub">曲率驱动光速飞船</div>
+        <p>以巨大曲率引擎环为核心的飞船。可以开启曲率驱动，看身后拖出降低光速的航迹。</p>
+        <span class="enter">进入展厅 →</span>
+      </a>
+
+      <div class="hall soon" id="empty-slot" aria-label="即将开放">
+        <div class="badge" aria-hidden="true"><span>?</span></div>
+        <h3 id="empty-title">敬请期待</h3>
+        <div class="sub" id="empty-sub">新展品筹备中</div>
+        <p id="empty-desc">之后的展品会陆续加入。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="links">
+    <div class="section-head">
+      <h2>外部链接</h2>
+      <p>想看原作的世界观与影视信息，请前往官方网站。</p>
+    </div>
+    <div class="links">
+      <a class="link-card" href="https://www.3body.com/" target="_blank" rel="noopener">
+        <b>三体官网</b>
+        <span>www.3body.com · 新闻、影视与衍生内容</span>
+      </a>
+      <a class="link-card" href="https://www.3body.com/worldview?tab=0" target="_blank" rel="noopener">
+        <b>三体世界观</b>
+        <span>地球时代、危机纪元、太阳系与星舰时代的人物与势力</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>本站为《三体》同人展示作品，由粉丝自发制作，与三体宇宙（上海）文化发展有限公司及官方网站无关联。站内模型与文字均为原创设计，书中角色、设定与名称的版权归原作者及权利方所有。</p>
+</footer>
+
+<script>
+(() => {
+  const tabs = Array.from(document.querySelectorAll('.era-tab'));
+  const cards = Array.from(document.querySelectorAll('#halls .hall[data-era]'));
+  const countEl = document.getElementById('exhibit-count');
+  const emptySlot = document.getElementById('empty-slot');
+  const emptyTitle = document.getElementById('empty-title');
+  const emptySub = document.getElementById('empty-sub');
+  const emptyDesc = document.getElementById('empty-desc');
+
+  tabs.forEach(tab => {
+    const era = tab.dataset.era;
+    tab.querySelector('.cnt').textContent = cards.filter(card => era === 'all' || card.dataset.era === era).length;
+  });
+
+  function applyEra(era, pushUrl = false) {
+    let visible = 0;
+    cards.forEach(card => {
+      const show = era === 'all' || card.dataset.era === era;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+
+    tabs.forEach(tab => {
+      const active = tab.dataset.era === era;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+
+    countEl.textContent = `${visible} 件展品`;
+
+    if (era === 'all') {
+      emptySlot.hidden = false;
+      emptyTitle.textContent = '敬请期待';
+      emptySub.textContent = '新展品筹备中';
+      emptyDesc.textContent = '之后的展品会陆续加入。';
+    } else if (visible === 0) {
+      const label = tabs.find(t => t.dataset.era === era)?.firstChild?.textContent?.trim() || '该时代';
+      emptySlot.hidden = false;
+      emptyTitle.textContent = `${label} · 暂未开放`;
+      emptySub.textContent = '展品筹备中';
+      emptyDesc.textContent = '这个时代的器物与舰船正在规划制作。';
+    } else {
+      emptySlot.hidden = true;
+    }
+
+    if (pushUrl && window.history?.replaceState) {
+      const url = new URL(window.location.href);
+      if (era === 'all') url.searchParams.delete('era');
+      else url.searchParams.set('era', era);
+      window.history.replaceState(null, '', url);
+    }
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => applyEra(tab.dataset.era, true));
+    tab.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus();
+      applyEra(next.dataset.era, true);
+    });
+  });
+
+  const initial = new URLSearchParams(window.location.search).get('era');
+  const valid = tabs.some(t => t.dataset.era === initial) ? initial : 'all';
+  applyEra(valid, false);
+})();
+</script>
+</body>
+</html>

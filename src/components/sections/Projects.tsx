@@ -184,7 +184,7 @@ export default function Projects() {
 
   return (
     <SectionFrame id="projects" eyebrow="Projects" title="项目">
-      <p className="mb-6 text-sm text-faint">六个项目。点开卡片看技术栈、规模数字、亮点难点与逐版量化收益。</p>
+      <p className="mb-6 text-sm text-faint">七个项目。点开卡片看技术栈、规模数字、亮点难点与逐版量化收益。</p>
       <ul ref={listRef} className="grid gap-4 lg:grid-cols-2">
         {projects.map((project, index) => (
           <ProjectCard key={project.name} project={project} index={index} shown={shown} />
